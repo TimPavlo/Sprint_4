@@ -3,13 +3,30 @@ package tests;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import pages.MainPage;
 
+import static org.junit.Assert.assertTrue;
+
+@RunWith(Parameterized.class)
 public class FaqTest {
     private WebDriver driver;
     private MainPage mainPage;
+    private final int questionNumber;
+
+    public FaqTest(int questionNumber) {
+        this.questionNumber = questionNumber;
+    }
+
+    @Parameterized.Parameters
+    public static Object [][] getQuestionNumbers() {
+            return new Object[][] {
+                    {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8},
+            };
+    }
 
     @Before
     public void setup() {
@@ -17,63 +34,12 @@ public class FaqTest {
         mainPage = new MainPage(driver);
         mainPage.open();
         mainPage.acceptCookies();
-        mainPage.checkSiteOpened();
     }
 
     @Test
-    public void testQuestion1() {
-        System.out.println("<<<Тестируем первый вопрос>>>");
-        mainPage.clickQuestion(1);
-        mainPage.checkAnswerVisible(1);
-    }
-
-    @Test
-    public void testQuestion2() {
-        System.out.println("<<<Тестируем второй вопрос>>>");
-        mainPage.clickQuestion(2);
-        mainPage.checkAnswerVisible(2);
-    }
-
-    @Test
-    public void testQuestion3() {
-        System.out.println("<<<Тестируем третий вопрос>>>");
-        mainPage.clickQuestion(3);
-        mainPage.checkAnswerVisible(3);
-    }
-
-    @Test
-    public void testQuestion4() {
-        System.out.println("<<<Тестируем четвертый вопрос>>>");
-        mainPage.clickQuestion(4);
-        mainPage.checkAnswerVisible(4);
-    }
-
-    @Test
-    public void testQuestion5() {
-        System.out.println("<<<Тестируем пятый вопрос>>>");
-        mainPage.clickQuestion(5);
-        mainPage.checkAnswerVisible(5);
-    }
-
-    @Test
-    public void testQuestion6() {
-        System.out.println("<<<Тестируем шестой вопрос>>>");
-        mainPage.clickQuestion(6);
-        mainPage.checkAnswerVisible(6);
-    }
-
-    @Test
-    public void testQuestion7() {
-        System.out.println("<<<Тестируем седьмой вопрос>>>");
-        mainPage.clickQuestion(7);
-        mainPage.checkAnswerVisible(7);
-    }
-
-    @Test
-    public void testQuestion8() {
-        System.out.println("<<<Тестируем восьмой вопрос>>>");
-        mainPage.clickQuestion(8);
-        mainPage.checkAnswerVisible(8);
+    public void testQuestion() {
+        mainPage.clickQuestion(questionNumber);
+        assertTrue("Ответ должен быть виден для вопроса " + questionNumber, mainPage.isAnswerVisible(questionNumber));
     }
 
     @After
