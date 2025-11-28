@@ -1,7 +1,6 @@
 package pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
@@ -19,8 +18,7 @@ public class OrderPage {
 
     // Локаторы для второй страницы заказа
     private final By dateField = By.xpath("//input[@placeholder='* Когда привезти самокат']");
-    private final By rentalPeriodField = By.xpath("//div[text()='* Срок аренды']");
-    private final By rentalOption = By.xpath("//div[text()='трое суток']");
+    private final By rentalPeriodField = By.xpath("//div[text() = '* Срок аренды']");
     private final By blackColorCheckbox = By.id("black");
     private final By greyColorCheckbox = By.id("grey");
     private final By commentField = By.xpath("//input[@placeholder='Комментарий для курьера']");
@@ -88,10 +86,8 @@ public void enterDeliveryDate(String date) {
 
     public void selectRentalPeriod() {
         driver.findElement(rentalPeriodField).click();
-        new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.elementToBeClickable(rentalOption));
-        driver.findElement(rentalOption).click();
-    }
+        driver.findElement(By.xpath("//div[@class='Dropdown-option' and text()='трое суток']")).click();
+        }
 
     public void selectColor(String color) {
         if (color.equals("black")) {
@@ -130,10 +126,21 @@ public void enterDeliveryDate(String date) {
     // Метод для оформления полного заказа
     public void completeFullOrder(String date, String color, String comment) {
         enterDeliveryDate(date);
+        closeDatePicker();
+        enterComment("");
         selectRentalPeriod();
         selectColor(color);
         enterComment(comment);
         clickFinalOrderButton();
         confirmOrder();
+    }
+
+    // Метод для закрытия календаря
+    private void closeDatePicker() {
+       try {
+           driver.findElement(dateField).sendKeys(Keys.ESCAPE);
+       } catch (Exception e) {
+           driver.findElement(commentField).click();
+       }
     }
 }

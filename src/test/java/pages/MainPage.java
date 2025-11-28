@@ -3,6 +3,7 @@ package pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
@@ -13,26 +14,6 @@ public class MainPage {
 
     // Локатор для кнопки куки
     private final By cookieButton = By.xpath("//button[contains(text(), 'все привыкли')]");
-
-    // Локаторы для раздела "Вопросы о важном"
-    private final By questionCost = By.id("accordion__heading-0"); // Сколько это стоит? И как оплатить?
-    private final By questionMultiple = By.id("accordion__heading-1"); // Хочу сразу несколько самокатов! Так можно?
-    private final By questionRentalTime = By.id("accordion__heading-2"); // Как рассчитывается время аренды?
-    private final By questionToday = By.id("accordion__heading-3"); // Можно ли заказать самокат прямо на сегодня?
-    private final By questionExtend = By.id("accordion__heading-4"); // Можно ли продлить заказ или вернуть самокат раньше?
-    private final By questionCharger = By.id("accordion__heading-5"); // Вы привозите зарядку вместе с самокатом?
-    private final By questionCancel = By.id("accordion__heading-6"); // Можно ли отменить заказ?
-    private final By questionMKAD = By.id("accordion__heading-7"); // Я живу за МКАДом, привезёте?
-
-    // Локаторы для ответов
-    private final By answerCost = By.id("accordion__panel-0");
-    private final By answerMultiple = By.id("accordion__panel-1");
-    private final By answerRentalTime = By.id("accordion__panel-2");
-    private final By answerToday = By.id("accordion__panel-3");
-    private final By answerExtend = By.id("accordion__panel-4");
-    private final By answerCharger = By.id("accordion__panel-5");
-    private final By answerCancel = By.id("accordion__panel-6");
-    private final By answerMKAD = By.id("accordion__panel-7");
 
     // Кнопки заказа вверху и внизу страницы
     private final By orderButtonTop = By.className("Button_Button__ra12g");
@@ -54,24 +35,36 @@ public class MainPage {
 
     public void clickQuestion(int questionNumber) {
         try {
-            By questionLocator = getQuestionLocator(questionNumber);
+            By questionLocator = By.id("accordion__heading-" + questionNumber);
+            WebElement questElement = driver.findElement(questionLocator);
 
             // Скроллим к элементу
-            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView();", driver.findElement(questionLocator));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView();", questElement);
 
             // Ждём и кликаем
             new WebDriverWait(driver, Duration.ofSeconds(10))
                     .until(ExpectedConditions.elementToBeClickable(questionLocator));
-            driver.findElement(questionLocator).click();
+            questElement.click();
 
         } catch (Exception e) {
             System.out.println("Ошибка при клике на вопрос " + questionNumber + ": " + e.getMessage());
         }
     }
 
+    public String getAnswerText(int questionNumber) {
+        try {
+            By answerLocator = By.id("accordion__panel-" + questionNumber);
+            new WebDriverWait(driver, Duration.ofSeconds(5))
+                    .until(ExpectedConditions.visibilityOfElementLocated(answerLocator));
+            return driver.findElement(answerLocator).getText().trim();
+        } catch (Exception e) {
+            return "Ответ не найден: " + e.getMessage();
+        }
+    }
+
     public boolean isAnswerVisible(int questionNumber) {
         try {
-            By answerLocator = getAnswerLocator(questionNumber);
+            By answerLocator = By.id("accordion__panel-" + questionNumber);
             new WebDriverWait(driver, Duration.ofSeconds(5))
                     .until(ExpectedConditions.visibilityOfElementLocated(answerLocator));
             return driver.findElement(answerLocator).isDisplayed();
@@ -94,53 +87,6 @@ public class MainPage {
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.elementToBeClickable(orderButtonDown));
         driver.findElement(orderButtonDown).click();
-    }
-
-    // Вспомогательные методы для получения локаторов
-    private By getQuestionLocator(int questionNumber) {
-        switch (questionNumber) {
-            case 1:
-                return questionCost;
-            case 2:
-                return questionMultiple;
-            case 3:
-                return questionRentalTime;
-            case 4:
-                return questionToday;
-            case 5:
-                return questionExtend;
-            case 6:
-                return questionCharger;
-            case 7:
-                return questionCancel;
-            case 8:
-                return questionMKAD;
-            default:
-                return questionCost;
-        }
-    }
-
-    private By getAnswerLocator(int questionNumber) {
-        switch (questionNumber) {
-            case 1:
-                return answerCost;
-            case 2:
-                return answerMultiple;
-            case 3:
-                return answerRentalTime;
-            case 4:
-                return answerToday;
-            case 5:
-                return answerExtend;
-            case 6:
-                return answerCharger;
-            case 7:
-                return answerCancel;
-            case 8:
-                return answerMKAD;
-            default:
-                return answerCost;
-        }
     }
 }
 
